@@ -1,9 +1,6 @@
 package org.vaadin.example.vaadin_quixotic.ai;
 
-import java.util.List;
-
-import org.springframework.ai.chat.messages.UserMessage;
-import org.springframework.ai.chat.prompt.Prompt;
+import org.springframework.ai.chat.client.ChatClient;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -12,6 +9,19 @@ import com.qxotic.jinfer.spring.ai.JinferChatOptions;
 
 @Service
 public class ChatModelService extends AbstractModelService<JinferChatModel> {
+
+	public static final String AGENT_NAME = "Agent";
+
+	public static final String SYSTEM_PROMPT = "You are " + AGENT_NAME
+			+ ", a concise and helpful assistant running fully locally on the JVM.";
+
+	/**
+	 * Output tokens generated during warm-up. More than one, so the decode loop runs often
+	 * enough for C2 to compile it before the first real turn; small, so warm-up stays short.
+	 */
+	private static final int WARM_UP_TOKENS = 16;
+
+	private final Object[] tools = { new DateTimeTools() };
 
 	private final int contextCapacity;
 	private final int maxTokens;
@@ -48,9 +58,26 @@ public class ChatModelService extends AbstractModelService<JinferChatModel> {
 				.build();
 	}
 
+	/** Tools the chat offers the model; pass the same instances to the orchestrator. */
+	public Object[] tools() {
+		return tools;
+	}
+
+	/**
+	 * Sends a short turn shaped like the chat's real first turn: the same system prompt and
+	 * tools, sent the way Vaadin's {@code SpringAILLMProvider} sends them (through a
+	 * {@link ChatClient}). The rendered prompt then starts with the same tokens as the first
+	 * real turn, so jinfer's retained prompt cache can reuse that prefix. Generating a few
+	 * tokens also gets the decode loop JIT-compiled before the user's first message.
+	 */
 	@Override
 	protected void warmUp(JinferChatModel model) {
-		model.call(new Prompt(List.of(new UserMessage("Hi")),
-				JinferChatOptions.builder().maxTokens(1).build()));
+		ChatClient.create(model).prompt()
+				.system(SYSTEM_PROMPT)
+				.user("Hi")
+				.tools(tools)
+				.options(JinferChatOptions.builder().maxTokens(WARM_UP_TOKENS))
+				.call()
+				.content();
 	}
 }

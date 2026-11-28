@@ -34,10 +34,7 @@ public class ChatView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(ChatView.class);
 
-	private static final String AGENT_NAME = "Agent";
-
-	private static final String SYSTEM_PROMPT =
-			"You are " + AGENT_NAME + ", a concise and helpful assistant running fully locally on the JVM.";
+	private static final String AGENT_NAME = ChatModelService.AGENT_NAME;
 
 	private final transient ChatModelService chatModelService;
 
@@ -95,10 +92,15 @@ public class ChatView extends ExampleView {
 
 		UI ui = messageList.getUI().orElseGet(UI::getCurrent);
 
-		this.orchestrator = AIOrchestrator.builder(provider, SYSTEM_PROMPT)
+		this.orchestrator = AIOrchestrator.builder(provider, ChatModelService.SYSTEM_PROMPT)
 				.withMessageList(messageList)
 				.withUserName("You")
 				.withAssistantName(AGENT_NAME)
+				// The date comes from a tool call instead of the default per-turn date stamp,
+				// which costs prompt tokens every turn and makes small models talk about dates.
+				// Keep tools and system prompt in sync with ChatModelService.warmUp.
+				.withTools(chatModelService.tools())
+				.withMetadata(() -> "")
 				// Runs on the UI thread.
 				.withRequestListener(event -> {
 					turnStartNanos = System.nanoTime();

@@ -230,7 +230,9 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 		try {
 			warmUp(built);
 			log.info("Warmed up model '{}' in {} ms", modelRef, millis(start));
-		} catch (Throwable ignored) {
+		} catch (Throwable ex) {
+			// Not fatal: the model still works, only the first turn is slower.
+			log.warn("Warm-up of model '{}' failed after {} ms", modelRef, millis(start), ex);
 		} finally {
 			ticker.interrupt();
 		}
