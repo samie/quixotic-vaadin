@@ -43,7 +43,7 @@ class VaadinQuixoticApplicationTests {
 	 */
 	@Test
 	void chatViewConstructsWithoutLinkageError() {
-		ChatModelService service = new ChatModelService("LiquidAI/LFM2.5-350M-GGUF/x.gguf", 4096, 512, 0.7);
+		ChatModelService service = new ChatModelService("LiquidAI/LFM2.5-350M-GGUF/x.gguf", 4096, 512, 0.7, false, null);
 		assertDoesNotThrow(() -> new ChatView(service));
 	}
 
@@ -62,7 +62,7 @@ class VaadinQuixoticApplicationTests {
 	@Test
 	void capabilityServicesConstructIdleWithoutLoading() {
 		AbstractModelService<?>[] configured = {
-				new ChatModelService("LiquidAI/LFM2.5-350M-GGUF:Q8_0", 4096, 512, 0.7),
+				new ChatModelService("LiquidAI/LFM2.5-350M-GGUF:Q8_0", 4096, 512, 0.7, false, null),
 				new EmbeddingModelService("LiquidAI/LFM2.5-Embedding-350M-GGUF:Q8_0", 2048),
 				new SpeechModelService("simonfxr/kokoro.cpp-GGUF:Q8_0",
 						"simonfxr/kokoro.cpp-GGUF/voices/kokoro-voice-af_heart.gguf"),
@@ -79,7 +79,7 @@ class VaadinQuixoticApplicationTests {
 			assertEquals(AbstractModelService.Phase.IDLE, s.phase());
 			assertNull(s.getModel());
 		}
-		assertFalse(new ChatModelService("", 4096, 512, 0.7).isConfigured());
+		assertFalse(new ChatModelService("", 4096, 512, 0.7, false, null).isConfigured());
 		assertFalse(new AudioModelService("", "", 512).isConfigured());
 		assertFalse(new TranscriptionModelService("").isConfigured());
 		assertFalse(new LiveTranscriptionService("", "").isConfigured());
