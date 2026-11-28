@@ -4,6 +4,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.vaadin.example.vaadin_quixotic.ai.CancelableLLMProvider;
 import org.vaadin.example.vaadin_quixotic.ai.ChatModelService;
+import org.vaadin.example.vaadin_quixotic.ai.TimingLLMProvider;
 import org.vaadin.example.vaadin_quixotic.ui.ModelStatusBanner;
 
 import com.vaadin.flow.component.Key;
@@ -44,6 +45,7 @@ public class ChatView extends ExampleView {
 
 	private transient AIOrchestrator orchestrator;
 	private transient CancelableLLMProvider provider;
+	private transient TimingLLMProvider timing;
 
 	private final TextField messageField = new TextField();
 	private final Button actionButton = new Button("Send", VaadinIcon.PAPERPLANE.create(), e -> onAction());
@@ -88,7 +90,8 @@ public class ChatView extends ExampleView {
 	private void onModelReady(MessageList messageList) {
 		SpringAILLMProvider springProvider = new SpringAILLMProvider(chatModelService.getModel());
 		springProvider.setBackgroundExecution(true);
-		this.provider = new CancelableLLMProvider(springProvider);
+		this.timing = new TimingLLMProvider(springProvider);
+		this.provider = new CancelableLLMProvider(timing);
 
 		UI ui = messageList.getUI().orElseGet(UI::getCurrent);
 
@@ -156,9 +159,16 @@ public class ChatView extends ExampleView {
 		}
 	}
 
+	/**
+	 * Logs one turn split into its phases, so a slow turn shows where the time went:
+	 * queue (send until inference starts), time to the first visible token, and the visible
+	 * stream (first to last chunk). Only the visible answer is streamed: with a thinking model
+	 * the hidden reasoning tokens fall inside "first visible token", and chunks are not tokens,
+	 * so the only reliable rate is the overall one — all output tokens (reasoning included)
+	 * over the whole inference time, prefill included.
+	 */
 	private void logTurn(ResponseListener.ResponseEvent event) {
-		long elapsedMs = (System.nanoTime() - turnStartNanos) / 1_000_000;
-		StringBuilder sb = new StringBuilder("Chat inference: ").append(elapsedMs).append(" ms");
+		long end = System.nanoTime();
 		Integer out = null;
 		Integer in = null;
 		var metadata = event.getMetadata().orElse(null);
@@ -166,17 +176,34 @@ public class ChatView extends ExampleView {
 			out = metadata.tokenUsage().outputTokens();
 			in = metadata.tokenUsage().inputTokens();
 		}
-		if (out != null && out > 0) {
-			sb.append(", ").append(out).append(" out tok");
-			double seconds = elapsedMs / 1000.0;
-			if (seconds > 0) {
-				sb.append(String.format(" @ %.1f tok/s", out / seconds));
-			}
-		}
+		TimingLLMProvider.Timings t = timing != null ? timing.lastTimings() : null;
+
+		StringBuilder sb = new StringBuilder("Chat inference: total ").append(ms(turnStartNanos, end)).append(" ms");
 		if (in != null && in > 0) {
 			sb.append(", ").append(in).append(" in tok");
 		}
+		if (out != null && out > 0) {
+			sb.append(", ").append(out).append(" out tok");
+		}
+		if (t != null && t.subscribedNanos() != 0) {
+			sb.append(" | queue ").append(ms(turnStartNanos, t.subscribedNanos())).append(" ms");
+			if (t.firstChunkNanos() != 0) {
+				sb.append(" | first visible token ").append(ms(t.subscribedNanos(), t.firstChunkNanos())).append(" ms");
+				sb.append(" | visible stream ").append(ms(t.firstChunkNanos(), t.lastChunkNanos()))
+						.append(" ms, ").append(t.chunks()).append(" chunks");
+				long inferenceMs = ms(t.subscribedNanos(), t.lastChunkNanos());
+				if (out != null && out > 0 && inferenceMs > 0) {
+					sb.append(String.format(" | overall %.1f out tok/s", out / (inferenceMs / 1000.0)));
+				}
+			} else {
+				sb.append(" | no tokens streamed");
+			}
+		}
 		event.getError().ifPresent(err -> sb.append(" [error: ").append(err.getMessage()).append("]"));
 		log.info(sb.toString());
+	}
+
+	private static long ms(long fromNanos, long toNanos) {
+		return (toNanos - fromNanos) / 1_000_000;
 	}
 }
