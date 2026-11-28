@@ -22,6 +22,8 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 
 	private static final long DOWNLOAD_POLL_MS = 500;
 
+	private static final AtomicBoolean RUNTIME_LOGGED = new AtomicBoolean(false);
+
 	public enum Phase {
 		IDLE("Preparing…"),
 		CHECKING("Checking for a local copy…"),
@@ -138,6 +140,13 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 				downloadWithProgress();
 			}
 			setPhase(Phase.LOADING);
+			if (RUNTIME_LOGGED.compareAndSet(false, true)) {
+				log.info(InferenceRuntimeInfo.describe());
+				String c2Warning = InferenceRuntimeInfo.c2Warning();
+				if (c2Warning != null) {
+					log.warn(c2Warning);
+				}
+			}
 			long loadStart = System.nanoTime();
 			T built = buildModel();
 			this.model = built;
