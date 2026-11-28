@@ -7,7 +7,7 @@
 	<parent>
 		<groupId>org.springframework.boot</groupId>
 		<artifactId>spring-boot-starter-parent</artifactId>
-		<version>4.1.1</version>
+		<version>4.2.0</version>
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>org.vaadin.example</groupId>
@@ -32,9 +32,9 @@
 		<!-- Quixotic's jinfer requires Java 25 (heavy use of the incubator Vector API). -->
 		<java.version>25</java.version>
 		<!-- Aligned with the Spring AI version com.qxotic:jinfer-spring-ai:0.3.1 is built against. -->
-		<spring-ai.version>2.0.1</spring-ai.version>
-		<vaadin.version>25.3.1</vaadin.version>
-		<jinfer.version>0.3.1</jinfer.version>
+		<spring-ai.version>2.1.0</spring-ai.version>
+		<vaadin.version>25.3.6</vaadin.version>
+		<jinfer.version>0.4.0</jinfer.version>
 		<!-- Required at runtime by jinfer (native inference + Vector API). Applied to
 		     spring-boot:run and the test JVM below; pass the same flags when running the packaged jar. -->
 		<jinfer.jvm.args>--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jinfer.jvm.args>
@@ -167,6 +167,11 @@
 					     ships the Vector API incubator module (standard OpenJDK 25; note that
 					     some JREs/JBR builds omit jdk.incubator.vector). -->
 					<jvmArguments>${jinfer.jvm.args}</jvmArguments>
+					<!-- On by default, "optimized launch" adds -XX:TieredStopAtLevel=1, which
+					     disables the C2 compiler. The Vector API is only compiled to SIMD
+					     instructions by C2, so without it jinfer's kernels run ~10-20x slower
+					     in development. -->
+					<optimizedLaunch>false</optimizedLaunch>
 				</configuration>
 			</plugin>
 		</plugins>
