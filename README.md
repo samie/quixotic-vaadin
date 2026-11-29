@@ -1,51 +1,136 @@
 # quixotic-vaadin
 
-UI examples for [Quixotic AI](https://qxotic.ai), built with [Vaadin](https://vaadin.com).
+**Local AI in plain Java. No model server, no API keys.**
 
-<img width="1280" height="800" alt="quixotic-chat" src="https://github.com/user-attachments/assets/f0018452-c78a-4bc0-986c-23891388e721" />
+The inference engine and the web UI ship together in **one jar**, the models 
+download on first use. Run it, open a browser, and chat with a thinking LLM,
+describe images, transcribe speech, synthesize voice and search by meaning, all on
+your machine.
+
+Every model runs **inside your JVM** through [Quixotic AI](https://qxotic.ai)'s `jinfer`,
+behind the standard Spring AI interfaces. The UI is written in Java, with
+[Vaadin](https://vaadin.com), so there's no separate frontend to build or deploy.
 
 https://github.com/user-attachments/assets/dafc00a2-37fb-4026-8d90-2063e65ebdd1
 
+## Try it in one command
 
-Everything lives in a single Spring Boot project — Chat, Vision, Embed, Audio,
-Text to Speech, Speech to Text, and Live Transcribe — each backed by a local
-model running through `jinfer-spring-ai`. No external APIs, no cloud calls:
-inference runs entirely in Java.
-
-## Requirements
-
-- Java 25, with the `jdk.incubator.vector` module available (standard
-  OpenJDK 25 builds; some JRE/JBR distributions omit it)
-
-## Running
-
-Use the Maven wrapper included in the project — no local Maven install needed:
+You need Java 25. Clone the repo and run:
 
 ```bash
-./mvnw
+./mvnw            # Windows: mvnw.cmd
 ```
 
-On Windows:
+Open <http://localhost:8080>. The first time you open a view, its model downloads
+from Hugging Face. After that it loads from the local cache, offline.
 
-```bash
-mvnw.cmd
+## What's inside
+
+| View | What it does | Model (runs locally) |
+|---|---|---|
+| **Chat** | Streaming chat with a thinking model, tool calling and Stop | Qwen3.5-4B |
+| **Vision** | Ask questions about an uploaded image | Gemma 4 E2B (multimodal) |
+| **Embed** | Rank texts by semantic similarity to a query | Qwen3-Embedding-0.6B |
+| **Audio** | Transcribe an uploaded audio file | Gemma 4 E2B (multimodal) |
+| **Text to Speech** | Type text, hear it spoken | Inflect-Nano-v2 |
+| **Speech to Text** | Record a clip and transcribe it | Parakeet TDT 0.6B v3 |
+| **Live Transcribe** | Talk and watch the transcript appear in real time | Parakeet TDT 0.6B v3 |
+
+### Watch the model think
+
+Thinking models reason before they answer. The Chat view streams that reasoning live
+into a collapsible **Thinking…** panel, then folds it into **Thought for N s** when
+the answer starts, so the wait is never a blank screen.
+
+<img width="1280" height="800" alt="Chat view streaming the model's reasoning in a Thinking panel" src="https://github.com/user-attachments/assets/f0018452-c78a-4bc0-986c-23891388e721" />
+
+### It's just Spring AI
+
+If you know Spring AI, you already know how to use it. The model is an ordinary
+`ChatModel`, so `ChatClient`, tools and chat memory work as usual:
+
+```java
+ChatModel model = JinferChatModel.builder()
+        .model("unsloth/Qwen3.5-4B-GGUF:Q4_K_M") // Hugging Face repo:quant, or a local .gguf
+        .build();
+
+String answer = ChatClient.create(model).prompt()
+        .user("What is the JVM?")
+        .call()
+        .content();
 ```
 
-The app starts on <http://localhost:8080>. Models are loaded lazily, one per
-view, the first time that view is opened.
+The same goes for embeddings, speech and transcription: swap a cloud model for a
+local one without changing the code around it.
 
-## Model downloads
+### Why run models in the JVM?
 
-Each view declares its own model as a Hugging Face `repo:quant` reference
-(see the `app.*.model` properties in `src/main/resources/application.properties`).
-On first use, Quixotic's `jinfer` runtime fetches the referenced GGUF file(s)
-straight from Hugging Face (ModelScope is also supported as a source) and
-caches them on local disk under a `jinfer/models` folder in the platform
-cache directory — e.g. `~/.cache/jinfer/models` on Linux,
-`~/Library/Caches/jinfer/models` on macOS, or `%LOCALAPPDATA%\jinfer\models`
-on Windows (honors `XDG_CACHE_HOME` if set). Subsequent runs reuse the cached
-files, so models are only downloaded once.
+- **Private by default.** Prompts, images and audio never leave the machine.
+- **One deployable.** No sidecar to install, secure, scale or keep in sync. It's a jar.
+- **No per-token bill.** Run it as much as you want, offline too.
+- **Plain Java tooling.** Debug, profile and test inference like the rest of your code.
+
+## Technical details
+
+### Requirements
+
+- Java 25 with the `jdk.incubator.vector` module. Standard OpenJDK 25 builds include
+  it; some JRE and JBR distributions omit it.
+- About 3 GB of disk for the chat model, plus the models of the other views you open.
+  Each view loads its model lazily, so you only download what you use.
+
+### How it fits together
+
+- **Inference:** `jinfer` (`com.qxotic:jinfer-spring-ai`) loads GGUF models and runs
+  them in-process, using the Java Vector API for SIMD.
+- **Integration:** Spring AI 2.1 interfaces (`ChatModel`, `EmbeddingModel`, speech
+  and transcription models), so the app code is provider-neutral.
+- **UI:** Vaadin 25.3 in pure Java. Chat uses Vaadin's `AIOrchestrator` (a preview
+  feature, enabled in `vaadin-featureflags.properties`), extended with:
+  - **Stop** for in-flight generation (`CancelableLLMProvider`)
+  - **reasoning display** (`ThinkingChatModel` + `ThinkingPanel`). Vaadin's Spring AI
+    provider drops the reasoning that Spring AI streams, so `ThinkingChatModel` takes it
+    from the model and `ThinkingPanel` renders it in the Message List.
+  - a **date/time tool** the model can call (`DateTimeTools`)
+- **Startup:** each view shows Downloading → Loading → Warming up → Ready while its
+  model loads in the background. Warm-up runs a short request shaped like the first
+  real turn, so the JIT compiles the decode loop and the prompt cache is primed.
+
+### Performance
+
+Qwen3.5-4B (Q4_K_M) chats at roughly **20 tokens/s on an Apple M3 Pro CPU**. To get there:
+
+- **Keep the C2 compiler on.** The Vector API only becomes SIMD code under C2.
+  Spring Boot's "optimized launch" and some IDE run configurations add
+  `-XX:TieredStopAtLevel=1`, which disables C2 and makes inference 10–20× slower.
+  The POM turns optimized launch off, and the app logs a warning if C2 is missing.
+- **More speed:** `-Djinfer.threads=<N>` uses all cores, including Apple Silicon
+  efficiency cores (about +10%). `-Djinfer.vectorJit=fast` enables a faster Vector API
+  path on GraalVM/JVMCI.
+- **Running the packaged jar:** pass the same JVM flags the Maven build uses:
+  `--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED`.
+
+### Configuration
+
+Everything is in `src/main/resources/application.properties`:
+
+- `app.<view>.model`: the model for each view, as a Hugging Face `repo:quant` reference
+  or a local GGUF path. Comment one out to hide that view.
+- `app.chat.thinking`: turns the model's reasoning on or off. Off answers faster;
+  on shows the Thinking panel. `app.chat.max-reasoning-tokens` caps the reasoning.
+- `app.chat.context-capacity`, `app.chat.max-tokens`, `app.chat.temperature`: the
+  usual generation settings.
+
+For a much smaller and faster chat model, try `LiquidAI/LFM2.5-350M-GGUF:Q8_0`.
+
+### Model downloads
+
+On first use, `jinfer` fetches the referenced GGUF file(s) from Hugging Face
+(ModelScope is also supported) and caches them under a `jinfer/models` folder in
+the platform cache directory: `~/.cache/jinfer/models` on Linux,
+`~/Library/Caches/jinfer/models` on macOS, `%LOCALAPPDATA%\jinfer\models` on Windows
+(honors `XDG_CACHE_HOME` if set). Later runs reuse the cache.
 
 - Override the cache location with the `JINFER_MODELS` environment variable.
-- Set `JINFER_OFFLINE=1` (or `-Djinfer.offline=true`) to force loading from
-  the local cache only, without attempting a network fetch.
+- Set `JINFER_OFFLINE=1` (or `-Djinfer.offline=true`) to load from the local cache
+  only, without a network fetch.
