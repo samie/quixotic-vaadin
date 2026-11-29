@@ -45,6 +45,14 @@
 			<artifactId>vaadin-dev</artifactId>
 			<optional>true</optional>
 		</dependency>
+		<!-- Dev mode only: Opens a public quick tunnel to the running Vaadin app.
+		     Optional, like vaadin-dev, stays out of the packaged jar. -->
+		<dependency>
+			<groupId>org.parttio</groupId>
+			<artifactId>dev-tunnel</artifactId>
+			<version>0.9.1</version>
+			<optional>true</optional>
+		</dependency>
 		<dependency>
 			<groupId>com.vaadin</groupId>
 			<artifactId>vaadin-spring-boot-starter</artifactId>
