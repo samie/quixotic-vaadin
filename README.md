@@ -1,6 +1,4 @@
-# quixotic-vaadin
-
-**Local AI in plain Java. No model server, no API keys.**
+# Local AI in plain Java. No model server, no API keys.
 
 The inference engine and the web UI ship together in **one jar**, the models 
 download on first use. Run it, open a browser, and chat with a thinking LLM,
