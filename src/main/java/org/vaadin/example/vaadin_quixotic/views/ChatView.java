@@ -23,10 +23,9 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 /**
- * Chat with a local, in-JVM LLM via Vaadin's {@link AIOrchestrator} (a 25.3 preview feature,
- * enabled with the {@code com.vaadin.experimental.aiComponents} flag). Uses a custom input
- * field and a Send/Stop toggle, cancelling in-flight generation through
- * {@link CancelableLLMProvider} — a Stop capability the preview does not offer.
+ * Chat with a local LLM via Vaadin's {@link AIOrchestrator} (25.3 preview, flag
+ * {@code com.vaadin.experimental.aiComponents}). Adds Stop ({@link CancelableLLMProvider}),
+ * which the preview lacks.
  */
 @Route("")
 @PageTitle("Chat · Quixotic AI")
@@ -96,9 +95,6 @@ public class ChatView extends ExampleView {
 				.withMessageList(messageList)
 				.withUserName("You")
 				.withAssistantName(AGENT_NAME)
-				// The date comes from a tool call instead of the default per-turn date stamp,
-				// which costs prompt tokens every turn and makes small models talk about dates.
-				// Keep tools and system prompt in sync with ChatModelService.warmUp.
 				.withTools(chatModelService.tools())
 				.withMetadata(() -> "")
 				// Runs on the UI thread.
@@ -106,7 +102,7 @@ public class ChatView extends ExampleView {
 					turnStartNanos = System.nanoTime();
 					setGenerating(true);
 				})
-				// Runs on a background thread — marshal UI updates via ui.access.
+				// Runs on a background thread, UI updates via ui.access.
 				.withResponseListener(event -> {
 					logTurn(event);
 					try {
@@ -115,8 +111,7 @@ public class ChatView extends ExampleView {
 							messageField.focus();
 						});
 					} catch (UIDetachedException e) {
-						// The user navigated away or closed the tab while generation was in
-						// flight; there's no UI left to update.
+						// Discard. The user navigated away or closed the tab while generating.
 					}
 				})
 				.build();
@@ -162,12 +157,9 @@ public class ChatView extends ExampleView {
 	}
 
 	/**
-	 * Logs one turn split into its phases, so a slow turn shows where the time went:
-	 * queue (send until inference starts), time to the first visible token, and the visible
-	 * stream (first to last chunk). Only the visible answer is streamed: with a thinking model
-	 * the hidden reasoning tokens fall inside "first visible token", and chunks are not tokens,
-	 * so the only reliable rate is the overall one — all output tokens (reasoning included)
-	 * over the whole inference time, prefill included.
+	 * Logs where a turn's time went: queue, first visible token, and visible stream.
+	 * Hidden reasoning falls inside the first token time, and chunks are not tokens, so the
+	 * rate is all output tokens over the whole inference time.
 	 */
 	private void logTurn(ResponseListener.ResponseEvent event) {
 		long end = System.nanoTime();
