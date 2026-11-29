@@ -220,7 +220,7 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 			try {
 				while (!Thread.currentThread().isInterrupted()) {
 					Thread.sleep(1000);
-					setProgress(-1, "first request is slower · " + seconds(start) + "s");
+					setProgress(-1, seconds(start) + "s");
 				}
 			} catch (InterruptedException ignored) {
 			}
