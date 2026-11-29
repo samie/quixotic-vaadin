@@ -58,6 +58,11 @@ public class ChatModelService extends AbstractModelService<JinferChatModel> {
 				.build();
 	}
 
+	/** Whether the model thinks before answering ({@code app.chat.thinking}). */
+	public boolean isThinking() {
+		return thinking;
+	}
+
 	/** Tools the chat offers the model; pass the same instances to the orchestrator. */
 	public Object[] tools() {
 		return tools;

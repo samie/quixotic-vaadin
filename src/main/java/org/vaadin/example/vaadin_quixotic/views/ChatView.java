@@ -105,7 +105,9 @@ public class ChatView extends ExampleView {
 				// Runs on the UI thread.
 				.withRequestListener(event -> {
 					turnStartNanos = System.nanoTime();
-					thinking.reset();
+					if (chatModelService.isThinking()) {
+						thinking.start();
+					}
 					setGenerating(true);
 				})
 				// Runs on a background thread, UI updates via ui.access.
