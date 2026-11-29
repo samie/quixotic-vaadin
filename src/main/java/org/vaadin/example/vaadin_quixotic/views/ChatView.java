@@ -4,8 +4,10 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.vaadin.example.vaadin_quixotic.ai.CancelableLLMProvider;
 import org.vaadin.example.vaadin_quixotic.ai.ChatModelService;
+import org.vaadin.example.vaadin_quixotic.ai.ThinkingChatModel;
 import org.vaadin.example.vaadin_quixotic.ai.TimingLLMProvider;
 import org.vaadin.example.vaadin_quixotic.ui.ModelStatusBanner;
+import org.vaadin.example.vaadin_quixotic.ui.ThinkingPanel;
 
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
@@ -24,8 +26,8 @@ import com.vaadin.flow.router.Route;
 
 /**
  * Chat with a local LLM via Vaadin's {@link AIOrchestrator} (25.3 preview, flag
- * {@code com.vaadin.experimental.aiComponents}). Adds Stop ({@link CancelableLLMProvider}),
- * which the preview lacks.
+ * {@code com.vaadin.experimental.aiComponents}). Adds Stop ({@link CancelableLLMProvider}) and
+ * the model's reasoning ({@link ThinkingPanel}), which the preview lacks.
  */
 @Route("")
 @PageTitle("Chat · Quixotic AI")
@@ -84,12 +86,15 @@ public class ChatView extends ExampleView {
 	}
 
 	private void onModelReady(MessageList messageList) {
-		SpringAILLMProvider springProvider = new SpringAILLMProvider(chatModelService.getModel());
+		UI ui = messageList.getUI().orElseGet(UI::getCurrent);
+
+		// Vaadin's provider drops reasoning, so take it from the model.
+		ThinkingPanel thinking = new ThinkingPanel(messageList, ui, AGENT_NAME);
+		SpringAILLMProvider springProvider = new SpringAILLMProvider(
+				new ThinkingChatModel(chatModelService.getModel(), thinking));
 		springProvider.setBackgroundExecution(true);
 		this.timing = new TimingLLMProvider(springProvider);
 		this.provider = new CancelableLLMProvider(timing);
-
-		UI ui = messageList.getUI().orElseGet(UI::getCurrent);
 
 		this.orchestrator = AIOrchestrator.builder(provider, ChatModelService.SYSTEM_PROMPT)
 				.withMessageList(messageList)
@@ -100,11 +105,14 @@ public class ChatView extends ExampleView {
 				// Runs on the UI thread.
 				.withRequestListener(event -> {
 					turnStartNanos = System.nanoTime();
+					thinking.reset();
 					setGenerating(true);
 				})
 				// Runs on a background thread, UI updates via ui.access.
 				.withResponseListener(event -> {
 					logTurn(event);
+					// Also for turns without an answer: Stop, error, tool-only.
+					thinking.finish();
 					try {
 						ui.access(() -> {
 							setGenerating(false);
@@ -157,9 +165,9 @@ public class ChatView extends ExampleView {
 	}
 
 	/**
-	 * Logs where a turn's time went: queue, first visible token, and visible stream.
-	 * Hidden reasoning falls inside the first token time, and chunks are not tokens, so the
-	 * rate is all output tokens over the whole inference time.
+	 * Logs where a turn's time went: queue, first visible (answer) token, and answer stream.
+	 * Reasoning falls inside the first token time, and chunks are not tokens, so the rate is
+	 * all output tokens over the whole inference time.
 	 */
 	private void logTurn(ResponseListener.ResponseEvent event) {
 		long end = System.nanoTime();

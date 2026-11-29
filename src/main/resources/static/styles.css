@@ -24,3 +24,43 @@
     border-radius: var(--lumo-border-radius-m, 0.5em);
     padding: 0.1em 0.5em;
 }
+
+/* Model reasoning (ThinkingPanel): one muted block right above the answer. */
+vaadin-message.thinking {
+    --vaadin-message-text-color: var(--vaadin-text-color-secondary);
+    --vaadin-message-font-size: var(--aura-font-size-s);
+    --vaadin-message-line-height: var(--aura-line-height-s);
+    padding-bottom: 0;
+}
+
+vaadin-message.thinking details {
+    font-style: italic;
+    padding-inline-start: 0.75em;
+    border-inline-start: 2px solid var(--vaadin-border-color-secondary);
+}
+
+vaadin-message.thinking summary {
+    width: fit-content;
+    cursor: pointer;
+}
+
+/* Nothing inside the reasoning stands out: no bold, headings or code styling. */
+vaadin-message.thinking details * {
+    margin-block: 0.15em;
+    font: inherit;
+    color: inherit;
+    background: none;
+}
+
+/* The answer continues the thinking panel: one avatar and name per turn. */
+vaadin-message.thinking + vaadin-message {
+    padding-top: 0.5em;
+}
+
+vaadin-message.thinking + vaadin-message > vaadin-avatar {
+    visibility: hidden;
+}
+
+vaadin-message.thinking + vaadin-message::part(header) {
+    display: none;
+}
