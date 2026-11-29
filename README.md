@@ -2,7 +2,10 @@
 
 UI examples for [Quixotic AI](https://qxotic.ai), built with [Vaadin](https://vaadin.com).
 
-<img width="1080" height="729" alt="vaadin-quixotic-ai-screenshot" src="https://github.com/user-attachments/assets/3228a213-542c-4b83-8b67-96ae04c60c63" />
+<img width="1280" height="800" alt="quixotic-chat" src="https://github.com/user-attachments/assets/f0018452-c78a-4bc0-986c-23891388e721" />
+
+https://github.com/user-attachments/assets/dafc00a2-37fb-4026-8d90-2063e65ebdd1
+
 
 Everything lives in a single Spring Boot project — Chat, Vision, Embed, Audio,
 Text to Speech, Speech to Text, and Live Transcribe — each backed by a local
