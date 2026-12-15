@@ -70,7 +70,7 @@ public class ChatModelService extends AbstractModelService<JinferChatModel> {
 
 	/**
 	 * Sends a short turn shaped like the chat's real first turn: the same system prompt and
-	 * tools, sent the way Vaadin's {@code SpringAILLMProvider} sends them (through a
+	 * tools, sent the way Vaadin's {@code SpringAiLlmProvider} sends them (through a
 	 * {@link ChatClient}). The rendered prompt then starts with the same tokens as the first
 	 * real turn, so jinfer's retained prompt cache can reuse that prefix. Generating a few
 	 * tokens also gets the decode loop JIT-compiled before the user's first message.

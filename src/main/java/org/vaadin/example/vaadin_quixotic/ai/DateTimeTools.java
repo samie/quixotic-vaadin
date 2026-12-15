@@ -9,7 +9,7 @@ import org.springframework.ai.tool.annotation.Tool;
 
 /**
  * Gives the chat model the current date and time on demand, as a tool call, instead of the
- * date stamp {@code AIOrchestrator} otherwise appends to every user message. The stamp costs
+ * date stamp {@code AiOrchestrator} otherwise appends to every user message. The stamp costs
  * prompt tokens on every turn and makes small models comment on the date unprompted; a tool
  * costs nothing until the model actually needs the date.
  */

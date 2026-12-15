@@ -15,7 +15,7 @@ import reactor.core.publisher.Flux;
  * {@link Listener} while it streams.
  * <p>
  * Workaround: jinfer streams reasoning as {@link ReasoningPart} chunks, but Vaadin's
- * {@code SpringAILLMProvider} keeps only the answer text. Wrapping the model leaves the
+ * {@code SpringAiLlmProvider} keeps only the answer text. Wrapping the model leaves the
  * provider's memory, tools and metadata untouched. One per view: the model is shared, the
  * listener is not.
  */

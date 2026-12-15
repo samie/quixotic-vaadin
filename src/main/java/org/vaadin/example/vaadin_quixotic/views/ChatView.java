@@ -12,9 +12,9 @@ import org.vaadin.example.vaadin_quixotic.ui.ThinkingPanel;
 import com.vaadin.flow.component.Key;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.UIDetachedException;
-import com.vaadin.flow.component.ai.orchestrator.AIOrchestrator;
+import com.vaadin.flow.component.ai.orchestrator.AiOrchestrator;
 import com.vaadin.flow.component.ai.orchestrator.ResponseListener;
-import com.vaadin.flow.component.ai.provider.SpringAILLMProvider;
+import com.vaadin.flow.component.ai.provider.SpringAiLlmProvider;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -25,9 +25,9 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 /**
- * Chat with a local LLM via Vaadin's {@link AIOrchestrator} (25.3 preview, flag
- * {@code com.vaadin.experimental.aiComponents}). Adds Stop ({@link CancelableLLMProvider}) and
- * the model's reasoning ({@link ThinkingPanel}), which the preview lacks.
+ * Chat with a local LLM via Vaadin's {@link AiOrchestrator}. Adds Stop
+ * ({@link CancelableLLMProvider}) and the model's reasoning ({@link ThinkingPanel}), which the
+ * orchestrator lacks.
  */
 @Route("")
 @PageTitle("Chat · Quixotic AI")
@@ -41,7 +41,7 @@ public class ChatView extends ExampleView {
 
 	private volatile long turnStartNanos;
 
-	private transient AIOrchestrator orchestrator;
+	private transient AiOrchestrator orchestrator;
 	private transient CancelableLLMProvider provider;
 	private transient TimingLLMProvider timing;
 
@@ -90,13 +90,13 @@ public class ChatView extends ExampleView {
 
 		// Vaadin's provider drops reasoning, so take it from the model.
 		ThinkingPanel thinking = new ThinkingPanel(messageList, ui, AGENT_NAME);
-		SpringAILLMProvider springProvider = new SpringAILLMProvider(
+		SpringAiLlmProvider springProvider = new SpringAiLlmProvider(
 				new ThinkingChatModel(chatModelService.getModel(), thinking));
 		springProvider.setBackgroundExecution(true);
 		this.timing = new TimingLLMProvider(springProvider);
 		this.provider = new CancelableLLMProvider(timing);
 
-		this.orchestrator = AIOrchestrator.builder(provider, ChatModelService.SYSTEM_PROMPT)
+		this.orchestrator = AiOrchestrator.builder(provider, ChatModelService.SYSTEM_PROMPT)
 				.withMessageList(messageList)
 				.withUserName("You")
 				.withAssistantName(AGENT_NAME)

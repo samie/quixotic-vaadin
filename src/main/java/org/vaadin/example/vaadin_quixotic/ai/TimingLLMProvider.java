@@ -3,19 +3,19 @@ package org.vaadin.example.vaadin_quixotic.ai;
 import java.util.List;
 import java.util.Map;
 
-import com.vaadin.flow.component.ai.common.AIAttachment;
+import com.vaadin.flow.component.ai.common.AiAttachment;
 import com.vaadin.flow.component.ai.common.ChatMessage;
-import com.vaadin.flow.component.ai.provider.LLMProvider;
+import com.vaadin.flow.component.ai.provider.LlmProvider;
 
 import reactor.core.publisher.Flux;
 
 /**
- * Wraps an {@link LLMProvider} and records when the last streamed turn was subscribed, when
+ * Wraps an {@link LlmProvider} and records when the last streamed turn was subscribed, when
  * its first chunk arrived and when its last chunk arrived. With these, the time spent
  * waiting for inference to start, on prefill and on decode can be reported separately,
  * which a single wall-clock total for the turn cannot show.
  */
-public final class TimingLLMProvider implements LLMProvider {
+public final class TimingLLMProvider implements LlmProvider {
 
 	/**
 	 * Timings of one streamed turn, in {@link System#nanoTime()} units; a value of 0 means
@@ -24,10 +24,10 @@ public final class TimingLLMProvider implements LLMProvider {
 	public record Timings(long subscribedNanos, long firstChunkNanos, long lastChunkNanos, int chunks) {
 	}
 
-	private final LLMProvider delegate;
+	private final LlmProvider delegate;
 	private volatile Timings last = new Timings(0, 0, 0, 0);
 
-	public TimingLLMProvider(LLMProvider delegate) {
+	public TimingLLMProvider(LlmProvider delegate) {
 		this.delegate = delegate;
 	}
 
@@ -36,7 +36,7 @@ public final class TimingLLMProvider implements LLMProvider {
 	}
 
 	@Override
-	public Flux<String> stream(LLMProvider.LLMRequest request) {
+	public Flux<String> stream(LlmProvider.LlmRequest request) {
 		return Flux.defer(() -> {
 			long subscribed = System.nanoTime();
 			last = new Timings(subscribed, 0, 0, 0);
@@ -50,7 +50,7 @@ public final class TimingLLMProvider implements LLMProvider {
 	}
 
 	@Override
-	public void setHistory(List<ChatMessage> history, Map<String, List<AIAttachment>> attachments) {
+	public void setHistory(List<ChatMessage> history, Map<String, List<AiAttachment>> attachments) {
 		delegate.setHistory(history, attachments);
 	}
 }

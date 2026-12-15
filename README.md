@@ -83,8 +83,7 @@ local one without changing the code around it.
   them in-process, using the Java Vector API for SIMD.
 - **Integration:** Spring AI 2.1 interfaces (`ChatModel`, `EmbeddingModel`, speech
   and transcription models), so the app code is provider-neutral.
-- **UI:** Vaadin 25.3 in pure Java. Chat uses Vaadin's `AIOrchestrator` (a preview
-  feature, enabled in `vaadin-featureflags.properties`), extended with:
+- **UI:** Vaadin 25.4 in pure Java. Chat uses Vaadin's `AiOrchestrator`, extended with:
   - **Stop** for in-flight generation (`CancelableLLMProvider`)
   - **reasoning display** (`ThinkingChatModel` + `ThinkingPanel`). Vaadin's Spring AI
     provider drops the reasoning that Spring AI streams, so `ThinkingChatModel` takes it

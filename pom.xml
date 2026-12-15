@@ -31,10 +31,10 @@
 	<properties>
 		<!-- Quixotic's jinfer requires Java 25 (heavy use of the incubator Vector API). -->
 		<java.version>25</java.version>
-		<!-- Aligned with the Spring AI version com.qxotic:jinfer-spring-ai:0.3.1 is built against. -->
+		<!-- Aligned with the Spring AI version com.qxotic:jinfer-spring-ai:0.4.1 is built against. -->
 		<spring-ai.version>2.1.0</spring-ai.version>
-		<vaadin.version>25.3.6</vaadin.version>
-		<jinfer.version>0.4.0</jinfer.version>
+		<vaadin.version>25.4.0</vaadin.version>
+		<jinfer.version>0.4.1</jinfer.version>
 		<!-- Required at runtime by jinfer (native inference + Vector API). Applied to
 		     spring-boot:run and the test JVM below; pass the same flags when running the packaged jar. -->
 		<jinfer.jvm.args>--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED</jinfer.jvm.args>
@@ -57,11 +57,10 @@
 			<groupId>com.vaadin</groupId>
 			<artifactId>vaadin-spring-boot-starter</artifactId>
 		</dependency>
-		<!-- Vaadin's AI integration (preview): AIOrchestrator + SpringAILLMProvider wire a
+		<!-- Vaadin's AI integration: AiOrchestrator + SpringAiLlmProvider wire a
 		     MessageList/MessageInput to a Spring AI ChatModel, handling streaming, history and
-		     push. As of Vaadin 25.3.1 this module targets Spring AI 2.0.1 — the same version
-		     jinfer uses — so it is binary-compatible at runtime. Requires the
-		     com.vaadin.experimental.aiComponents feature flag. Used by ChatView. -->
+		     push. As of Vaadin 25.4 this module targets Spring AI 2.x — the same line
+		     jinfer uses — so it is binary-compatible at runtime. Used by ChatView. -->
 		<dependency>
 			<groupId>com.vaadin</groupId>
 			<artifactId>vaadin-ai-core-flow</artifactId>
