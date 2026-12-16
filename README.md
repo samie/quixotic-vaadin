@@ -1,6 +1,6 @@
 # Local AI in plain Java. No model server, no API keys.
 
-The inference engine and the web UI ship together in **one jar**, the models 
+The inference engine and the web UI ship in **one jar**. The models
 download on first use. Run it, open a browser, and chat with a thinking LLM,
 describe images, transcribe speech, synthesize voice and search by meaning, all on
 your machine.
@@ -11,18 +11,23 @@ behind the standard Spring AI interfaces. The UI is written in Java, with
 
 https://github.com/user-attachments/assets/dafc00a2-37fb-4026-8d90-2063e65ebdd1
 
-## Try it in one command
+## How to test locally
 
-You need Java 25. Clone the repo and run:
+You need Java 25 and the `jdk.incubator.vector` module for full speed.
+Clone the repo and run:
 
 ```bash
+git clone https://github.com/samie/quixotic-vaadin.git
+cd quixotic-vaadin
 ./mvnw            # Windows: mvnw.cmd
 ```
 
 Open <http://localhost:8080>. The first time you open a view, its model downloads
 from Hugging Face. After that it loads from the local cache, offline.
 
-## What's inside
+## What's inside this demo
+
+This application implements a few use cases for Java inference.
 
 | View | What it does | Model (runs locally) |
 |---|---|---|
@@ -34,32 +39,40 @@ from Hugging Face. After that it loads from the local cache, offline.
 | **Speech to Text** | Record a clip and transcribe it | Parakeet TDT 0.6B v3 |
 | **Live Transcribe** | Talk and watch the transcript appear in real time | Parakeet TDT 0.6B v3 |
 
-### Watch the model think
+### See how it feels
 
-Thinking models reason before they answer. The Chat view streams that reasoning live
-into a collapsible **Thinking…** panel, then folds it into **Thought for N s** when
-the answer starts, so the wait is never a blank screen.
+For small tasks, a large external model often makes little sense. Instead, running an LLM right next to your
+UI and business functions makes both UX and DX better. Try out different models.
+Thinking models reason before they answer. The Chat view streams the response and its reasoning live into
+the chat.
 
 <img width="1280" height="800" alt="Chat view streaming the model's reasoning in a Thinking panel" src="https://github.com/user-attachments/assets/f0018452-c78a-4bc0-986c-23891388e721" />
 
-### It's just Spring AI
+### Spring AI underneath
 
 If you know Spring AI, you already know how to use it. The model is an ordinary
-`ChatModel`, so `ChatClient`, tools and chat memory work as usual:
+`ChatModel`, so `ChatClient`, tools and chat memory work as usual. Also Vaadin views
+are Spring-managed beans:
 
 ```java
-ChatModel model = JinferChatModel.builder()
-        .model("unsloth/Qwen3.5-4B-GGUF:Q4_K_M") // Hugging Face repo:quant, or a local .gguf
-        .build();
+@Bean
+ChatModel chatModel() {
+    return JinferChatModel.builder()
+            .model("unsloth/Qwen3.5-4B-GGUF:Q4_K_M") // Hugging Face repo:quant, or a local .gguf
+            .build();
+}
 
-String answer = ChatClient.create(model).prompt()
-        .user("What is the JVM?")
-        .call()
-        .content();
+@Route("hello")
+public class HelloView extends VerticalLayout {
+    public HelloView(ChatModel model) {
+        String answer = ChatClient.create(model).prompt()
+                .user("Say hello world")
+                .call()
+                .content();
+        add(new Paragraph(answer));
+    }
+}
 ```
-
-The same goes for embeddings, speech and transcription: swap a cloud model for a
-local one without changing the code around it.
 
 ### Why run models in the JVM?
 
@@ -77,7 +90,7 @@ local one without changing the code around it.
 - About 3 GB of disk for the chat model, plus the models of the other views you open.
   Each view loads its model lazily, so you only download what you use.
 
-### How it fits together
+### Architecture
 
 - **Inference:** `jinfer` (`com.qxotic:jinfer-spring-ai`) loads GGUF models and runs
   them in-process, using the Java Vector API for SIMD.
