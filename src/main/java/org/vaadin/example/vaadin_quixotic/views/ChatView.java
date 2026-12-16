@@ -30,7 +30,7 @@ import com.vaadin.flow.router.Route;
  * orchestrator lacks.
  */
 @Route("")
-@PageTitle("Chat · Quixotic AI")
+@PageTitle("Chat · java -jar ai")
 public class ChatView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(ChatView.class);

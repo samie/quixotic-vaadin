@@ -17,7 +17,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.UploadHandler;
 
 @Route("audio")
-@PageTitle("Audio · Quixotic AI")
+@PageTitle("Audio · java -jar ai")
 public class AudioView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(AudioView.class);

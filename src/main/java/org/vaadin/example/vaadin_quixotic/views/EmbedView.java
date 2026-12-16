@@ -20,7 +20,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 @Route("embed")
-@PageTitle("Embed · Quixotic AI")
+@PageTitle("Embed · java -jar ai")
 public class EmbedView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(EmbedView.class);

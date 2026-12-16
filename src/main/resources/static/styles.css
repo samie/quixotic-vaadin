@@ -1,29 +1,389 @@
-.app-logo {
-    padding: var(--lumo-space-m, 1rem);
+/*
+ * Vaadin × qxotic styling on top of Aura.
+ * Palette: Vaadin brand neutrals and blue for everything interactive; qxotic rust only
+ * where the model is working (thinking, loading, live). Type: Funnel + Geist Mono (OFL).
+ */
+
+/* ---------- Fonts (self-hosted, see fonts/*-LICENSE.txt) ---------- */
+
+@font-face {
+    font-family: 'Funnel Sans';
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url('fonts/funnel-sans-latin-wght-normal.woff2') format('woff2');
 }
 
+@font-face {
+    font-family: 'Funnel Sans';
+    font-style: italic;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url('fonts/funnel-sans-latin-wght-italic.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Funnel Display';
+    font-style: normal;
+    font-weight: 300 800;
+    font-display: swap;
+    src: url('fonts/funnel-display-latin-wght-normal.woff2') format('woff2');
+}
+
+@font-face {
+    font-family: 'Geist Mono';
+    font-style: normal;
+    font-weight: 100 900;
+    font-display: swap;
+    src: url('fonts/geist-mono-latin-wght-normal.woff2') format('woff2');
+}
+
+/* ---------- Tokens ---------- */
+
+html {
+    color-scheme: light dark;
+
+    /* Vaadin brand: Off Blue / Black, Blue (Azure on black for contrast) */
+    --aura-background-color-light: #f0f4f7;
+    --aura-background-color-dark: #0f0f0f;
+    --aura-accent-color-light: #056ff0;
+    --aura-accent-color-dark: #3badff;
+    --aura-base-radius: 6;
+
+    --aura-font-family: 'Funnel Sans', var(--aura-font-family-system);
+    --app-font-display: 'Funnel Display', 'Funnel Sans', var(--aura-font-family-system);
+    --app-font-mono: 'Geist Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+    /* qxotic rust: "the model is working" */
+    --app-signal: light-dark(#a13f2e, #d1563d);
+    /* Vaadin brand gradients (over white / over black) */
+    --app-gradient: linear-gradient(90deg, #056ff0, light-dark(#25d8d8, #03f7ff));
+    /* qxotic easing */
+    --app-ease: cubic-bezier(.16, 1, .3, 1);
+
+    --aura-app-background:
+        radial-gradient(70% 60% at 50% 110%,
+            light-dark(rgb(255 255 255 / .9), rgb(5 111 240 / .14)), transparent),
+        radial-gradient(50% 40% at 100% 0%,
+            light-dark(rgb(75 46 255 / .05), rgb(75 46 255 / .10)), transparent)
+        var(--aura-background-color);
+
+    /* Frameless shell */
+    --aura-app-layout-inset: 0px;
+    --aura-app-layout-border-width: 0px;
+    --vaadin-app-layout-drawer-width: 15rem;
+
+    --vaadin-side-nav-item-font-weight: var(--aura-font-weight-semibold);
+    --vaadin-side-nav-items-gap: var(--vaadin-gap-xs);
+}
+
+@supports (-webkit-touch-callout: none) {
+    html {
+        --aura-app-background: var(--aura-background-color);
+    }
+}
+
+code, pre, kbd {
+    font-family: var(--app-font-mono);
+    font-size: 0.92em;
+}
+
+h1, h2, h3 {
+    font-family: var(--app-font-display);
+    letter-spacing: -0.025em;
+}
+
+.pre-wrap {
+    white-space: pre-wrap;
+}
+
+/* ---------- Shell ---------- */
+
+vaadin-app-layout {
+    &::part(content) {
+        background: transparent;
+    }
+
+    &::part(navbar) {
+        background: transparent;
+        border-bottom: 1px solid var(--vaadin-border-color-secondary);
+    }
+
+    &:not([overlay]) vaadin-drawer-toggle {
+        display: none;
+    }
+}
+
+vaadin-drawer-toggle {
+    color: var(--vaadin-text-color-secondary);
+}
+
+.app-title {
+    min-width: 0;
+    padding-inline: var(--vaadin-padding-m);
+
+    > span {
+        text-wrap: balance;
+        line-height: 1.3;
+    }
+
+    @media (max-width: 40rem) {
+        font-size: var(--aura-font-size-s);
+    }
+    font-family: var(--app-font-display);
+    font-size: var(--aura-font-size-l);
+    font-weight: var(--aura-font-weight-semibold);
+    color: var(--vaadin-text-color-secondary);
+
+    a {
+        color: var(--aura-accent-text-color);
+        text-decoration: none;
+        text-underline-offset: 0.2em;
+
+        &:hover {
+            text-decoration: underline;
+        }
+    }
+}
+
+/* ---------- Wordmark ---------- */
+
+.app-logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    max-inline-size: 15rem;
+    padding: var(--vaadin-padding-l) var(--vaadin-padding-m) var(--vaadin-padding-s);
+    color: var(--vaadin-text-color);
+    text-decoration: none;
+}
+
+/* The badge is a jar: gradient body, darker lid on top */
 .app-logo-badge {
+    position: relative;
+    flex: none;
+    display: inline-grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: var(--vaadin-radius-m);
+    background: var(--app-gradient);
+    color: #fff;
+    font-family: var(--app-font-mono);
+    font-weight: 700;
+    font-size: 1.05rem;
+    letter-spacing: -0.04em;
+    box-shadow: var(--aura-shadow-s);
+
+    &::before {
+        content: "";
+        position: absolute;
+        top: -0.2rem;
+        left: 50%;
+        translate: -50% 0;
+        width: 1.1rem;
+        height: 0.35rem;
+        border-radius: 0.2rem;
+        background: light-dark(#0350b0, #1a7fd8);
+    }
+    transition: rotate 200ms var(--app-ease), scale 200ms var(--app-ease);
+
+    @media (any-hover: hover) {
+        &:hover {
+            rotate: -4deg;
+            scale: 1.08;
+        }
+    }
+}
+
+/* Wordmark set like the command that runs the app */
+.app-logo-word {
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    width: 2.5em;
-    height: 2.5em;
-    border-radius: var(--lumo-border-radius-m, 0.6em);
-    background: var(--lumo-primary-color, #4f46e5);
-    color: var(--lumo-primary-contrast-color, #ffffff);
+    font-family: var(--app-font-mono);
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+    white-space: pre;
+}
+
+.app-logo-command {
+    color: var(--vaadin-text-color-secondary);
+}
+
+.app-logo-name {
     font-weight: 700;
-    font-size: var(--lumo-font-size-l, 1.125rem);
-    letter-spacing: 0.04em;
+}
+
+.app-logo-cursor {
+    inline-size: 0.55em;
+    block-size: 1.1em;
+    margin-inline-start: 0.1em;
+    background: var(--app-signal);
+    animation: app-cursor-blink 1.2s step-end infinite;
+
+    @media (prefers-reduced-motion: reduce) {
+        animation: none;
+    }
+}
+
+@keyframes app-cursor-blink {
+    50% {
+        opacity: 0;
+    }
+}
+
+/* ---------- Side navigation ---------- */
+
+vaadin-side-nav {
+    padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
+}
+
+vaadin-side-nav-item:not([current]) {
+    @media (any-hover: hover) {
+        &::part(content):hover {
+            --vaadin-side-nav-item-background: var(--aura-surface-color);
+        }
+    }
+}
+
+vaadin-side-nav-item[current] {
+    &::part(content) {
+        --aura-surface-opacity: 0.7;
+        --vaadin-side-nav-item-text-color: var(--vaadin-text-color);
+        --vaadin-side-nav-item-border-color: light-dark(var(--vaadin-border-color-secondary), var(--vaadin-border-color));
+    }
+
+    > vaadin-icon[slot='prefix'] {
+        color: var(--aura-accent-text-color);
+    }
+}
+
+vaadin-side-nav-item > vaadin-icon[slot='prefix'] {
+    transition: scale 150ms var(--app-ease);
+}
+
+@media (any-hover: hover) {
+    vaadin-side-nav-item:hover > vaadin-icon[slot='prefix'] {
+        scale: 1.12;
+    }
+}
+
+/* Live Transcribe: a rust "on air" ring around the icon while the view is open. */
+vaadin-side-nav-item[path='live'][current] > vaadin-icon[slot='prefix'] {
+    color: var(--app-signal);
+    border-radius: 50%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    vaadin-app-layout:not([overlay])::part(drawer) {
+        animation: --drawer-entry 0.5s var(--app-ease) backwards;
+    }
+
+    vaadin-side-nav-item[path='live'][current] > vaadin-icon[slot='prefix'] {
+        animation: --signal-pulse 2s ease-out infinite;
+    }
+}
+
+/* ---------- View scaffolding ---------- */
+
+.view-title {
+    position: relative;
+    margin-bottom: 0;
+    padding-bottom: var(--vaadin-gap-s);
+    font-size: 1.75rem;
+    font-weight: 650;
+    line-height: 1.15;
+
+    &::after {
+        content: '';
+        position: absolute;
+        inset: auto auto 0 0;
+        width: 3rem;
+        height: 3px;
+        border-radius: 3px;
+        background: var(--app-gradient);
+    }
+}
+
+.view-description {
+    max-width: 62ch;
+    margin-top: 0;
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-l);
+    line-height: var(--aura-line-height-l);
+    text-wrap: pretty;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .view > * {
+        animation: --slide-up 0.5s var(--app-ease) backwards, --fade-in 0.4s ease-out backwards;
+        animation-delay: calc(min(sibling-index(), 6) * 0.04s);
+    }
+
+    .view-title::after {
+        animation: --grow-x 0.6s 0.15s var(--app-ease) backwards;
+        transform-origin: left;
+    }
+}
+
+.notice {
+    gap: var(--vaadin-gap-s);
+    padding: var(--vaadin-padding-s) var(--vaadin-padding-m);
+    border: 1px solid color-mix(in srgb, var(--aura-accent-color) 35%, transparent);
+    border-radius: var(--vaadin-radius-m);
+    background: color-mix(in srgb, var(--aura-accent-color) 8%, transparent);
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+
+    vaadin-icon {
+        color: var(--aura-accent-text-color);
+    }
+}
+
+/* ---------- Model status (AI signal) ---------- */
+
+.model-status {
+    padding-block: var(--vaadin-padding-xs);
+    color: var(--vaadin-text-color-secondary);
+    font-size: var(--aura-font-size-s);
+
+    &.failed {
+        color: var(--aura-red-text);
+    }
+
+    vaadin-progress-bar {
+        --vaadin-progress-bar-value-background: var(--app-signal);
+        --vaadin-progress-bar-height: 4px;
+    }
 }
 
 .model-ref {
-    font-family: var(--lumo-font-family-monospace, monospace);
-    font-size: var(--lumo-font-size-s, 0.875rem);
-    color: var(--lumo-secondary-text-color, #5a5a5a);
-    background: var(--lumo-contrast-5pct, rgba(0, 0, 0, 0.05));
-    border-radius: var(--lumo-border-radius-m, 0.5em);
-    padding: 0.1em 0.5em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.15em 0.6em;
+    border: 1px solid var(--vaadin-border-color-secondary);
+    border-radius: var(--vaadin-radius-s);
+    background: var(--aura-surface-color);
+    color: var(--vaadin-text-color);
+    font-family: var(--app-font-mono);
+    font-size: var(--aura-font-size-xs);
+
+    &::before {
+        content: '';
+        width: 0.5em;
+        height: 0.5em;
+        border-radius: 50%;
+        background: var(--app-signal);
+    }
 }
+
+/* Every progress bar in the app means "inference running". */
+vaadin-progress-bar {
+    --vaadin-progress-bar-value-background: var(--app-signal);
+}
+
+/* ---------- Chat ---------- */
 
 /* Model reasoning (ThinkingPanel): one muted block right above the answer. */
 vaadin-message.thinking {
@@ -36,16 +396,20 @@ vaadin-message.thinking {
 vaadin-message.thinking details {
     font-style: italic;
     padding-inline-start: 0.75em;
-    border-inline-start: 2px solid var(--vaadin-border-color-secondary);
+    border-inline-start: 2px solid color-mix(in srgb, var(--app-signal) 60%, transparent);
 }
 
 vaadin-message.thinking summary {
     width: fit-content;
     cursor: pointer;
+    font-style: normal;
+    font-weight: var(--aura-font-weight-medium);
+    color: var(--app-signal);
 }
 
 /* Nothing inside the reasoning stands out: no bold, headings or code styling. */
-vaadin-message.thinking details * {
+vaadin-message.thinking details > :not(summary),
+vaadin-message.thinking details > :not(summary) * {
     margin-block: 0.15em;
     font: inherit;
     color: inherit;
@@ -63,4 +427,66 @@ vaadin-message.thinking + vaadin-message > vaadin-avatar {
 
 vaadin-message.thinking + vaadin-message::part(header) {
     display: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    /* New messages rise in; existing ones are left alone. */
+    vaadin-message-list vaadin-message:last-of-type {
+        animation: --rise 0.45s var(--app-ease) backwards, --fade-in 0.3s ease-out backwards;
+    }
+
+    /* While the model is still reasoning, its panel is the last message. */
+    vaadin-message.thinking:last-of-type details[open] > summary {
+        animation: --breathe 1.6s ease-in-out infinite;
+    }
+}
+
+/* ---------- Controls ---------- */
+
+vaadin-button {
+    transition: scale 80ms, background-color 120ms, color 120ms;
+
+    &[active]:not([disabled]) {
+        scale: 0.98;
+    }
+}
+
+vaadin-upload[dragover] {
+    border-color: var(--aura-accent-color);
+    background: color-mix(in srgb, var(--aura-accent-color) 8%, transparent);
+}
+
+vaadin-text-area textarea {
+    font-family: inherit;
+}
+
+/* ---------- Keyframes ---------- */
+
+@keyframes --fade-in {
+    0% { opacity: 0; }
+}
+
+@keyframes --slide-up {
+    0% { translate: 0 24px; }
+}
+
+@keyframes --rise {
+    0% { translate: 0 12px; }
+}
+
+@keyframes --grow-x {
+    0% { scale: 0 1; }
+}
+
+@keyframes --drawer-entry {
+    0% { translate: -100%; opacity: 0; }
+}
+
+@keyframes --breathe {
+    50% { opacity: 0.45; }
+}
+
+@keyframes --signal-pulse {
+    0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--app-signal) 55%, transparent); }
+    100% { box-shadow: 0 0 0 8px transparent; }
 }

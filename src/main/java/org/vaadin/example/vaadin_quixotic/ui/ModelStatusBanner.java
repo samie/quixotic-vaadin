@@ -11,7 +11,6 @@ import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 
 public class ModelStatusBanner extends HorizontalLayout {
 
@@ -29,14 +28,12 @@ public class ModelStatusBanner extends HorizontalLayout {
 		this.service = service;
 		bar.setIndeterminate(true);
 		bar.setWidth("12em");
-		label.addClassNames(LumoUtility.TextColor.SECONDARY);
 		modelRef.addClassName("model-ref");
 		modelRef.setVisible(false);
-		ready.addClassNames(LumoUtility.TextColor.SECONDARY);
 		ready.setVisible(false);
 		setAlignItems(Alignment.CENTER);
 		setWidthFull();
-		addClassNames(LumoUtility.Padding.Vertical.SMALL);
+		addClassName("model-status");
 		add(bar, label, modelRef, ready);
 		setVisible(false);
 	}
@@ -84,7 +81,7 @@ public class ModelStatusBanner extends HorizontalLayout {
 				bar.setVisible(false);
 				modelRef.setVisible(false);
 				ready.setVisible(false);
-				label.getStyle().set("color", "var(--lumo-error-text-color, #c0392b)");
+				addClassName("failed");
 				label.setText(service.statusMessage());
 				stopListening();
 			}

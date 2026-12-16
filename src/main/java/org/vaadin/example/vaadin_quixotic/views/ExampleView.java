@@ -22,7 +22,6 @@ import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 
 abstract class ExampleView extends VerticalLayout {
 
@@ -30,11 +29,12 @@ abstract class ExampleView extends VerticalLayout {
 		setSizeFull();
 		setPadding(true);
 		setSpacing(true);
+		addClassName("view");
 
 		H2 heading = new H2(title);
-		heading.addClassNames(LumoUtility.Margin.Bottom.NONE);
+		heading.addClassName("view-title");
 		Paragraph desc = new Paragraph(description);
-		desc.addClassNames(LumoUtility.Margin.Top.NONE, LumoUtility.TextColor.SECONDARY);
+		desc.addClassName("view-description");
 		add(heading, desc);
 	}
 
@@ -45,8 +45,7 @@ abstract class ExampleView extends VerticalLayout {
 		HorizontalLayout notice = new HorizontalLayout(icon, text);
 		notice.setAlignItems(Alignment.CENTER);
 		notice.setWidthFull();
-		notice.addClassNames(LumoUtility.Padding.MEDIUM, LumoUtility.BorderRadius.MEDIUM,
-				LumoUtility.Background.CONTRAST_5, LumoUtility.TextColor.SECONDARY);
+		notice.addClassName("notice");
 		return notice;
 	}
 

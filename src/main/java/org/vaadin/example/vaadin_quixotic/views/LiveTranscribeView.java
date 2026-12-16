@@ -25,7 +25,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 @Route("live")
-@PageTitle("Live Transcribe · Quixotic AI")
+@PageTitle("Live Transcribe · java -jar ai")
 public class LiveTranscribeView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(LiveTranscribeView.class);

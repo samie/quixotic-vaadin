@@ -17,7 +17,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 @Route("text-to-speech")
-@PageTitle("Text to Speech · Quixotic AI")
+@PageTitle("Text to Speech · java -jar ai")
 public class TextToSpeechView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(TextToSpeechView.class);

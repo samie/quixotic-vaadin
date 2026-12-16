@@ -31,13 +31,12 @@ import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.streams.UploadHandler;
-import com.vaadin.flow.theme.lumo.LumoUtility;
 
 import reactor.core.Disposable;
 import reactor.core.scheduler.Schedulers;
 
 @Route("vision")
-@PageTitle("Vision · Quixotic AI")
+@PageTitle("Vision · java -jar ai")
 public class VisionView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(VisionView.class);
@@ -84,7 +83,7 @@ public class VisionView extends ExampleView {
 		progress.setVisible(false);
 
 		Paragraph answer = new Paragraph();
-		answer.addClassNames(LumoUtility.Whitespace.PRE_WRAP);
+		answer.addClassName("pre-wrap");
 
 		Button analyze = new Button("Analyze");
 		analyze.setEnabled(false);

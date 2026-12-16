@@ -23,7 +23,7 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 
 @Route("parakeet")
-@PageTitle("Speech to Text · Quixotic AI")
+@PageTitle("Speech to Text · java -jar ai")
 public class ParakeetView extends ExampleView {
 
 	private static final Logger log = LoggerFactory.getLogger(ParakeetView.class);

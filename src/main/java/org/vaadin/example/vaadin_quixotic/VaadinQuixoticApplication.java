@@ -15,12 +15,12 @@ import com.vaadin.flow.theme.aura.Aura;
 @StyleSheet(Aura.STYLESHEET)
 @StyleSheet("context://styles.css")
 @PWA(
-		name = "Java-only inference samples",
-		shortName = "AI Samples",
-		description = "Local, pure-JVM AI inference samples (chat, vision, embeddings, speech) "
-				+ "built with Vaadin and Spring AI, powered by Quixotic.",
-		themeColor = "#4f46e5",
-		backgroundColor = "#ffffff",
+		name = "java -jar ai",
+		shortName = "jar ai",
+		description = "Java inference and UI that never leaves the JVM: chat, vision, embeddings "
+				+ "and speech samples. Runs on qxotic.ai & vaadin.com.",
+		themeColor = "#056ff0",
+		backgroundColor = "#f0f4f7",
 		display = "standalone",
 		offline = false)
 public class VaadinQuixoticApplication implements AppShellConfigurator {
