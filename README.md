@@ -9,7 +9,9 @@ Every model runs **inside your JVM** through [Quixotic AI](https://qxotic.ai)'s 
 behind the standard Spring AI interfaces. The UI is written in Java, with
 [Vaadin](https://vaadin.com), so there's no separate frontend to build or deploy.
 
-https://github.com/user-attachments/assets/dafc00a2-37fb-4026-8d90-2063e65ebdd1
+
+https://github.com/user-attachments/assets/09fcb48d-7441-4bda-a6eb-5ff3c16ef281
+
 
 ## How to test locally
 
