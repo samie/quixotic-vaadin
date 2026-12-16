@@ -48,7 +48,7 @@ UI and business functions makes both UX and DX better. Try out different models.
 Thinking models reason before they answer. The Chat view streams the response and its reasoning live into
 the chat.
 
-<img width="1280" height="800" alt="Chat view streaming the model's reasoning in a Thinking panel" src="https://github.com/user-attachments/assets/f0018452-c78a-4bc0-986c-23891388e721" />
+<img width="1280" height="800" alt="localhost_8080" src="https://github.com/user-attachments/assets/63753a1e-6903-495a-9677-c4e7181f79fc" />
 
 ### Spring AI underneath
 
