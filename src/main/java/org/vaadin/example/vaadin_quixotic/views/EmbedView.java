@@ -83,7 +83,6 @@ public class EmbedView extends ExampleView {
 		});
 		embed.setEnabled(false);
 
-		embeddingService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(embeddingService).onReadyRun(() -> embed.setEnabled(true));
 
 		add(query, candidates, embed, banner, progress, grid);

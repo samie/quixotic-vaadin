@@ -77,7 +77,6 @@ public class ChatView extends ExampleView {
 		inputRow.setAlignItems(Alignment.BASELINE);
 		inputRow.expand(messageField);
 
-		chatModelService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(chatModelService)
 				.onReadyRun(() -> onModelReady(messageList));
 

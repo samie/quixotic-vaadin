@@ -3,15 +3,21 @@ package org.vaadin.example.vaadin_quixotic.ui;
 import java.util.function.Consumer;
 
 import org.vaadin.example.vaadin_quixotic.ai.AbstractModelService;
+import org.vaadin.example.vaadin_quixotic.ai.AbstractModelService.Phase;
 import org.vaadin.example.vaadin_quixotic.ai.AbstractModelService.Status;
 
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.DetachEvent;
 import com.vaadin.flow.component.UI;
+import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 
+/**
+ * Shows a view's model and its loading status. Nothing loads until the user clicks
+ * Load; {@link #onReadyRun} enables the view's controls once the model is ready.
+ */
 public class ModelStatusBanner extends HorizontalLayout {
 
 	private final transient AbstractModelService<?> service;
@@ -19,6 +25,7 @@ public class ModelStatusBanner extends HorizontalLayout {
 	private final Span label = new Span();
 	private final Span modelRef = new Span();
 	private final Span ready = new Span(" · Ready");
+	private final Button load = new Button("Load");
 	private Runnable onReady = () -> {
 	};
 	private boolean readyFired;
@@ -31,10 +38,13 @@ public class ModelStatusBanner extends HorizontalLayout {
 		modelRef.addClassName("model-ref");
 		modelRef.setVisible(false);
 		ready.setVisible(false);
+		load.setVisible(false);
+		load.setDisableOnClick(true);
+		load.addClickListener(e -> service.startLoading());
 		setAlignItems(Alignment.CENTER);
 		setWidthFull();
 		addClassName("model-status");
-		add(bar, label, modelRef, ready);
+		add(bar, label, modelRef, ready, load);
 		setVisible(false);
 	}
 
@@ -62,13 +72,24 @@ public class ModelStatusBanner extends HorizontalLayout {
 	}
 
 	private void render(Status status) {
+		load.setVisible(status.phase() == Phase.IDLE);
 		switch (status.phase()) {
+			case IDLE -> {
+				setVisible(true);
+				bar.setVisible(false);
+				label.setText("Model:");
+				modelRef.setText(service.modelRef());
+				modelRef.setVisible(true);
+				ready.setVisible(false);
+			}
 			case READY -> {
 				setVisible(true);
 				bar.setVisible(false);
 				label.setText("Model:");
 				modelRef.setText(service.modelRef());
 				modelRef.setVisible(true);
+				long seconds = service.loadSeconds();
+				ready.setText(seconds >= 0 ? " · Ready (" + seconds + "s)" : " · Ready");
 				ready.setVisible(true);
 				stopListening();
 				if (!readyFired) {
@@ -99,7 +120,7 @@ public class ModelStatusBanner extends HorizontalLayout {
 				String detail = status.detail();
 				label.setText(detail == null || detail.isBlank()
 						? status.phase().message()
-						: status.phase().message() + " — " + detail);
+						: status.phase().message() + " (" + detail + ")");
 			}
 		}
 	}

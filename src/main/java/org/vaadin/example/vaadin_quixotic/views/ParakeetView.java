@@ -68,7 +68,6 @@ public class ParakeetView extends ExampleView {
 		transcript.setMinHeight("160px");
 		transcript.setReadOnly(true);
 
-		transcriptionService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(transcriptionService).onReadyRun(() -> record.setEnabled(true));
 
 		add(banner, new HorizontalLayout(record, stop), progress, transcript);

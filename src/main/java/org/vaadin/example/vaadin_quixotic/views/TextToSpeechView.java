@@ -71,7 +71,6 @@ public class TextToSpeechView extends ExampleView {
 		});
 		synthesize.setEnabled(false);
 
-		speechService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(speechService).onReadyRun(() -> synthesize.setEnabled(true));
 
 		add(text, synthesize, banner, progress);

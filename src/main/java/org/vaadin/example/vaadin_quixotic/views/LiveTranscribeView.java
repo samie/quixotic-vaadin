@@ -64,7 +64,6 @@ public class LiveTranscribeView extends ExampleView {
 		transcript.setMinHeight("200px");
 		transcript.setReadOnly(true);
 
-		service.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(service).onReadyRun(() -> record.setEnabled(true));
 
 		add(banner, new HorizontalLayout(record, stop), transcript);

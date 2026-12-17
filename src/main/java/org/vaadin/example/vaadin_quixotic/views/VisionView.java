@@ -95,7 +95,6 @@ public class VisionView extends ExampleView {
 			analyze(analyze, progress, answer, prompt.getValue());
 		});
 
-		visionService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(visionService).onReadyRun(() -> analyze.setEnabled(true));
 
 		VerticalLayout panel = new VerticalLayout(upload, preview, prompt, analyze, banner, progress, answer);

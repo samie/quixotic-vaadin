@@ -67,7 +67,6 @@ public class AudioView extends ExampleView {
 		upload.setMaxFiles(1);
 		upload.setEnabled(false);
 
-		audioService.startLoading();
 		ModelStatusBanner banner = new ModelStatusBanner(audioService).onReadyRun(() -> upload.setEnabled(true));
 
 		add(banner, upload, progress, transcript);

@@ -58,6 +58,7 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 	private volatile String detail;
 	private volatile String failure;
 	private volatile T model;
+	private volatile long loadSeconds = -1;
 
 	protected AbstractModelService(String modelRef) {
 		this.modelRef = modelRef == null ? "" : modelRef.trim();
@@ -119,6 +120,11 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 		return phase == Phase.FAILED && failure != null ? phase.message() + ": " + failure : phase.message();
 	}
 
+	/** Seconds from Load to Ready, or -1 if the model isn't ready. */
+	public final long loadSeconds() {
+		return loadSeconds;
+	}
+
 	public final T getModel() {
 		return model;
 	}
@@ -133,6 +139,7 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 	}
 
 	private void load() {
+		long start = System.nanoTime();
 		try {
 			setPhase(Phase.CHECKING);
 			if (!isCached()) {
@@ -153,6 +160,7 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 			log.info("Loaded model '{}' in {} ms", modelRef, millis(loadStart));
 			setPhase(Phase.WARMING);
 			warmUpWithElapsed(built);
+			loadSeconds = seconds(start);
 			setPhase(Phase.READY);
 		} catch (Throwable ex) {
 			this.failure = ex.getMessage();
