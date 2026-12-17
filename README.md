@@ -122,6 +122,31 @@ Qwen3.5-4B (Q4_K_M) chats at roughly **20 tokens/s on an Apple M3 Pro CPU**. To 
 - **Running the packaged jar:** pass the same JVM flags the Maven build uses:
   `--add-modules=jdk.incubator.vector --enable-native-access=ALL-UNNAMED`.
 
+### Measuring speed
+
+A test-only `/bench` view (in `src/test/java`, never in the jar) measures time to first
+token, prefill and decode tokens/s in a TextField + response setup. It uses the same
+provider chain as the Chat view. Each turn is tagged with how warm things were:
+`JVM_COLD` (first inference in the JVM), `MODEL_COLD` (freshly loaded, no warm-up),
+`WARMED` (loaded with the warm-up turn, as shipped) or `WARM` (a later turn). Prompt-cache
+use is tagged too: `miss`, `prefix` or `hit`. Results go to `target/bench/*.csv`.
+
+- **Manually:** run `./mvnw spring-boot:test-run` and open `/bench`. Click *Load cold* or
+  *Load warmed*, then send a prompt or a preset, or click *Run cold/warm suite*. For a
+  JVM-cold turn, do this before using any other view; restart to measure it again.
+- **Automatically:** `./mvnw test -Dbench=true -Dtest=ChatSpeedBenchIT` drives the same
+  view without a browser and prints a summary table. Run it alone, so that the JVM is fresh.
+
+Both use `app.chat.*` unless `bench.*` overrides it: `bench.model`, `bench.thinking`,
+`bench.max-tokens`, `bench.context-capacity`. The IT also takes `bench.runs`,
+`bench.prompts=SHORT,MEDIUM,LONG`, and optional floors `bench.minDecodeTokS` /
+`bench.maxTtftMs`. For example:
+
+```
+./mvnw test -Dbench=true -Dtest=ChatSpeedBenchIT -Dbench.model=LiquidAI/LFM2.5-350M-GGUF:Q8_0 \
+    -Dbench.thinking=false -Dbench.max-tokens=96
+```
+
 ### Configuration
 
 Everything is in `src/main/resources/application.properties`:

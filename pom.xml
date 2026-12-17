@@ -123,6 +123,13 @@
 			<artifactId>spring-boot-starter-test</artifactId>
 			<scope>test</scope>
 		</dependency>
+		<!-- Drives Vaadin views in the test JVM without a browser. Used by the chat speed
+		     bench (ChatSpeedBenchIT) to type into the /bench view's TextField and click Send. -->
+		<dependency>
+			<groupId>com.vaadin</groupId>
+			<artifactId>browserless-test-spring</artifactId>
+			<scope>test</scope>
+		</dependency>
 	</dependencies>
 	<dependencyManagement>
 		<dependencies>
@@ -153,6 +160,14 @@
 	<build>
 		<defaultGoal>spring-boot:run</defaultGoal>
 		<plugins>
+			<plugin>
+				<groupId>org.apache.maven.plugins</groupId>
+				<artifactId>maven-surefire-plugin</artifactId>
+				<configuration>
+					<!-- jinfer needs the same flags in the test JVM, for tests that run a real model. -->
+					<argLine>${jinfer.jvm.args}</argLine>
+				</configuration>
+			</plugin>
 			<plugin>
 				<groupId>com.vaadin</groupId>
 				<artifactId>vaadin-maven-plugin</artifactId>

@@ -254,8 +254,9 @@ public abstract class AbstractModelService<T extends AutoCloseable> {
 		}
 	}
 
+	/** Closes the loaded model, if any. The service can't load again afterwards. */
 	@PreDestroy
-	void close() {
+	public void close() {
 		T m = model;
 		if (m != null) {
 			try {
